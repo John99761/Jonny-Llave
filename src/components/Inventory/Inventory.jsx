@@ -28,8 +28,16 @@ const Inventory = () => {
 
     return (
         <div className="animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1>Inventario de Llaves</h1>
+            <div style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '2rem',
+                gap: '1rem',
+                flexWrap: 'wrap'
+            }}>
+                <h1 style={{ fontSize: '1.5rem' }}>Inventario de Llaves</h1>
                 <button className="btn btn-primary" onClick={() => setShowModal(true)}>
                     <Plus size={20} /> Añadir Llave
                 </button>
@@ -52,7 +60,8 @@ const Inventory = () => {
                 />
             </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {/* Desktop Table View */}
+            <div className="card hide-mobile" style={{ padding: 0, overflow: 'hidden' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                         <tr style={{ background: 'rgba(255,255,255,0.03)', textAlign: 'left' }}>
@@ -94,14 +103,50 @@ const Inventory = () => {
                 </table>
             </div>
 
+            {/* Mobile Card View */}
+            <div className="hide-desktop" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {filteredItems.map(item => (
+                    <div key={item.id} className="card glass" style={{ padding: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1.1rem' }}>{item.name}</h3>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Marca: {item.brand}</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                <button onClick={() => {
+                                    setFormData(item);
+                                    setEditingId(item.id);
+                                    setShowModal(true);
+                                }} style={{ padding: '0.5rem', color: 'var(--text-muted)' }}><Edit2 size={18} /></button>
+                                <button onClick={() => deleteItem(item.id)} style={{ padding: '0.5rem', color: 'var(--error)' }}><Trash2 size={18} /></button>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
+                            <span style={{ fontWeight: 'bold', color: 'var(--primary)', fontSize: '1.1rem' }}>${Number(item.price).toFixed(2)}</span>
+                            <span style={{
+                                padding: '0.25rem 0.5rem',
+                                borderRadius: 'var(--radius-sm)',
+                                background: item.stock < 10 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+                                color: item.stock < 10 ? 'var(--error)' : 'var(--success)',
+                                fontWeight: 'bold',
+                                fontSize: '0.8rem'
+                            }}>
+                                {item.stock} uds
+                            </span>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
             {showModal && (
                 <div className="glass" style={{
                     position: 'fixed',
                     top: 0, left: 0, right: 0, bottom: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(0,0,0,0.6)', zIndex: 100
+                    background: 'rgba(0,0,0,0.6)', zIndex: 1100,
+                    padding: '1rem'
                 }}>
-                    <div className="card" style={{ width: '400px', background: 'var(--surface)' }}>
+                    <div className="card" style={{ width: '100%', maxWidth: '400px', background: 'var(--surface)' }}>
                         <h2>{editingId ? 'Editar Llave' : 'Añadir Nueva Llave'}</h2>
                         <form onSubmit={handleSubmit} style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                             <div>
@@ -159,5 +204,6 @@ const Inventory = () => {
         </div>
     );
 };
+
 
 export default Inventory;

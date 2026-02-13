@@ -21,16 +21,33 @@ const App = () => {
   };
 
   return (
-    <div style={{ display: 'flex', width: '100%' }}>
+    <div className="app-container" style={{
+      display: 'flex',
+      flexDirection: 'row',
+      width: '100%',
+      minHeight: '100vh'
+    }}>
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
       <main style={{
         flex: 1,
-        padding: '2rem 3rem',
+        padding: 'var(--padding-container, 2rem 3rem)',
         overflowY: 'auto',
-        height: '100vh'
+        height: '100vh',
+        width: '100%'
       }}>
         {renderContent()}
       </main>
+      <style>{`
+        @media (max-width: 768px) {
+          .app-container {
+            flex-direction: column !important;
+          }
+          main {
+            height: auto !important;
+            padding-bottom: 80px !important; /* Space for mobile nav */
+          }
+        }
+      `}</style>
     </div>
   );
 };

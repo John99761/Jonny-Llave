@@ -51,8 +51,16 @@ const Sales = () => {
 
     return (
         <div className="animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1>Registro de Ventas</h1>
+            <div style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '2rem',
+                gap: '1rem',
+                flexWrap: 'wrap'
+            }}>
+                <h1 style={{ fontSize: '1.5rem' }}>Registro de Ventas</h1>
                 <button className="btn btn-primary" onClick={() => setShowModal(true)}>
                     <Plus size={20} /> Nueva Venta
                 </button>
@@ -73,7 +81,8 @@ const Sales = () => {
                 </div>
             </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {/* Desktop Table View */}
+            <div className="card hide-mobile" style={{ padding: 0, overflow: 'hidden' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                         <tr style={{ background: 'rgba(255,255,255,0.03)', textAlign: 'left' }}>
@@ -107,25 +116,51 @@ const Sales = () => {
                                 </td>
                             </tr>
                         ))}
-                        {sales.length === 0 && (
-                            <tr>
-                                <td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No hay ventas registradas todavía.
-                                </td>
-                            </tr>
-                        )}
                     </tbody>
                 </table>
             </div>
+
+            {/* Mobile Card View */}
+            <div className="hide-desktop" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {sales.slice().reverse().map(sale => (
+                    <div key={sale.id} className="card glass" style={{ padding: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                {format(new Date(sale.date), 'dd/MM/yyyy HH:mm')}
+                            </span>
+                            <span style={{ fontSize: '0.7rem', background: 'rgba(255,255,255,0.05)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
+                                {sale.itemCategory}
+                            </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{sale.itemName}</h3>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: '4px 0 0 0' }}>{sale.itemBrand}</p>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                                <div style={{ fontWeight: 'bold', color: 'var(--success)', fontSize: '1.2rem' }}>${sale.total.toFixed(2)}</div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{sale.quantity} uds x ${sale.price.toFixed(2)}</div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+                {sales.length === 0 && (
+                    <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                        No hay ventas registradas todavía.
+                    </div>
+                )}
+            </div>
+
 
             {showModal && (
                 <div className="glass" style={{
                     position: 'fixed',
                     top: 0, left: 0, right: 0, bottom: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(0,0,0,0.6)', zIndex: 100
+                    background: 'rgba(0,0,0,0.6)', zIndex: 1100,
+                    padding: '1rem'
                 }}>
-                    <div className="card" style={{ width: '450px', background: 'var(--surface)' }}>
+                    <div className="card" style={{ width: '100%', maxWidth: '450px', background: 'var(--surface)' }}>
                         <h2>Registrar Venta</h2>
                         <form onSubmit={handleSubmit} style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                             <div>
@@ -189,6 +224,7 @@ const Sales = () => {
                     </div>
                 </div>
             )}
+
         </div>
     );
 };

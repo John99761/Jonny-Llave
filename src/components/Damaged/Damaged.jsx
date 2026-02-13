@@ -52,31 +52,40 @@ const Damaged = () => {
 
     return (
         <div className="animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1>Control de Pérdidas</h1>
+            <div style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '2rem',
+                gap: '1rem',
+                flexWrap: 'wrap'
+            }}>
+                <h1 style={{ fontSize: '1.5rem' }}>Control de Pérdidas</h1>
                 <button className="btn" onClick={() => setShowModal(true)} style={{ background: 'var(--error)', color: 'white' }}>
-                    <Plus size={20} /> Reportar Daño/Pérdida
+                    <Plus size={20} /> Reportar Daño
                 </button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                 <div className="card glass" style={{ borderLeft: '4px solid var(--error)' }}>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Pérdidas Totales</p>
-                    <h2 style={{ fontSize: '2rem', margin: '0.5rem 0' }}>
+                    <h2 style={{ fontSize: '1.8rem', margin: '0.5rem 0' }}>
                         ${damagedRecords.reduce((sum, r) => sum + r.lostValue, 0).toFixed(2)}
                     </h2>
-                    <span style={{ color: 'var(--error)', fontSize: '0.8rem' }}>Pérdida por merma histórica</span>
+                    <span style={{ color: 'var(--error)', fontSize: '0.8rem' }}>Monto histórico</span>
                 </div>
-                <div className="card glass">
+                <div className="card glass hide-mobile">
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Ítems Afectados</p>
-                    <h2 style={{ fontSize: '2rem', margin: '0.5rem 0' }}>
+                    <h2 style={{ fontSize: '1.8rem', margin: '0.5rem 0' }}>
                         {damagedRecords.reduce((sum, r) => sum + r.quantity, 0)}
                     </h2>
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Unidades retiradas de stock</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Unidades retiradas</span>
                 </div>
             </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {/* Desktop Table View */}
+            <div className="card hide-mobile" style={{ padding: 0, overflow: 'hidden' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                         <tr style={{ background: 'rgba(255,255,255,0.03)', textAlign: 'left' }}>
@@ -110,25 +119,47 @@ const Damaged = () => {
                                 </td>
                             </tr>
                         ))}
-                        {damagedRecords.length === 0 && (
-                            <tr>
-                                <td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No hay registros de pérdidas.
-                                </td>
-                            </tr>
-                        )}
                     </tbody>
                 </table>
             </div>
+
+            {/* Mobile Card View */}
+            <div className="hide-desktop" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {damagedRecords.slice().reverse().map(record => (
+                    <div key={record.id} className="card glass" style={{ padding: '1rem', borderLeft: '3px solid var(--error)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                {format(new Date(record.date), 'dd/MM/yyyy')}
+                            </span>
+                            <span style={{ fontSize: '0.7rem', background: 'rgba(255,255,255,0.05)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>
+                                {record.itemCategory}
+                            </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{record.itemName}</h3>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: '4px 0' }}>{record.reason}</p>
+                            </div>
+                            <div style={{ textAlign: 'right' }}>
+                                <div style={{ fontWeight: 'bold', color: 'var(--error)', fontSize: '1.1rem' }}>-${record.lostValue.toFixed(2)}</div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{record.quantity} uds</div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
 
             {showModal && (
                 <div className="glass" style={{
                     position: 'fixed',
                     top: 0, left: 0, right: 0, bottom: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(0,0,0,0.6)', zIndex: 100
+                    background: 'rgba(0,0,0,0.6)', zIndex: 1100,
+                    padding: '1rem'
                 }}>
-                    <div className="card" style={{ width: '450px', background: 'var(--surface)' }}>
+                    <div className="card" style={{ width: '100%', maxWidth: '450px', background: 'var(--surface)' }}>
+
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
                             <AlertTriangle color="var(--error)" />
                             <h2 style={{ margin: 0 }}>Reportar Daño o Pérdida</h2>

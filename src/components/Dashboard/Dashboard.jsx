@@ -115,7 +115,12 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '2rem' }}>
+            <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+                gap: '1.5rem'
+            }}>
+
                 <div className="card">
                     <h3 style={{ marginBottom: '1.5rem' }}>Ventas vs Pérdidas (7 días)</h3>
                     <div style={{ width: '100%', height: '300px' }}>

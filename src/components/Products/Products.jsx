@@ -29,8 +29,16 @@ const Products = () => {
 
     return (
         <div className="animate-fade-in">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1>Productos Generales</h1>
+            <div style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '2rem',
+                gap: '1rem',
+                flexWrap: 'wrap'
+            }}>
+                <h1 style={{ fontSize: '1.5rem' }}>Productos Generales</h1>
                 <button className="btn btn-primary" onClick={() => setShowModal(true)}>
                     <Plus size={20} /> Añadir Producto
                 </button>
@@ -40,7 +48,7 @@ const Products = () => {
                 <Search size={20} color="var(--text-muted)" />
                 <input
                     type="text"
-                    placeholder="Buscar productos, marcas o categorías (candados, baterías...)"
+                    placeholder="Buscar productos, marcas o categorías..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     style={{
@@ -53,7 +61,8 @@ const Products = () => {
                 />
             </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {/* Desktop Table View */}
+            <div className="card hide-mobile" style={{ padding: 0, overflow: 'hidden' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                         <tr style={{ background: 'rgba(255,255,255,0.03)', textAlign: 'left' }}>
@@ -102,15 +111,48 @@ const Products = () => {
                                 </td>
                             </tr>
                         ))}
-                        {filteredProducts.length === 0 && (
-                            <tr>
-                                <td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No se encontraron productos.
-                                </td>
-                            </tr>
-                        )}
                     </tbody>
                 </table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="hide-desktop" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {filteredProducts.map(product => (
+                    <div key={product.id} className="card glass" style={{ padding: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                    <Package size={16} color="var(--primary)" />
+                                    <h3 style={{ fontSize: '1.1rem' }}>{product.name}</h3>
+                                </div>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '4px' }}>
+                                    {product.category} • {product.brand}
+                                </p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                <button onClick={() => {
+                                    setFormData(product);
+                                    setEditingId(product.id);
+                                    setShowModal(true);
+                                }} style={{ padding: '0.5rem', color: 'var(--text-muted)' }}><Edit2 size={18} /></button>
+                                <button onClick={() => deleteProduct(product.id)} style={{ padding: '0.5rem', color: 'var(--error)' }}><Trash2 size={18} /></button>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
+                            <span style={{ fontWeight: 'bold', color: 'var(--primary)', fontSize: '1.1rem' }}>${Number(product.price).toFixed(2)}</span>
+                            <span style={{
+                                padding: '0.25rem 0.5rem',
+                                borderRadius: 'var(--radius-sm)',
+                                background: product.stock < 5 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+                                color: product.stock < 5 ? 'var(--error)' : 'var(--success)',
+                                fontWeight: 'bold',
+                                fontSize: '0.8rem'
+                            }}>
+                                {product.stock} uds
+                            </span>
+                        </div>
+                    </div>
+                ))}
             </div>
 
             {showModal && (
@@ -118,12 +160,13 @@ const Products = () => {
                     position: 'fixed',
                     top: 0, left: 0, right: 0, bottom: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(0,0,0,0.6)', zIndex: 100
+                    background: 'rgba(0,0,0,0.6)', zIndex: 1100,
+                    padding: '1rem'
                 }}>
-                    <div className="card" style={{ width: '450px', background: 'var(--surface)' }}>
+                    <div className="card" style={{ width: '100%', maxWidth: '450px', background: 'var(--surface)' }}>
                         <h2>{editingId ? 'Editar Producto' : 'Añadir Nuevo Producto'}</h2>
                         <form onSubmit={handleSubmit} style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                            <div style={{ display: 'flex', gap: '1rem' }}>
+                            <div style={{ display: 'flex', gap: '1rem', flexDirection: 'column' }}>
                                 <div style={{ flex: 1 }}>
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.9rem' }}>Nombre del Producto</label>
                                     <input
